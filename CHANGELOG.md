@@ -2,6 +2,15 @@
 
 Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
+## v0.2.0 - 12-31-2026
+
+- The template is standalone: it reads nothing outside the module folder, so `--trust`
+  is no longer needed. The defaults are Flujen's.
+- New modules bring a `README.rst` in their root instead of `readme/DESCRIPTION.rst`.
+  Existing modules keep what they have.
+- The answers file and the menu item XML are no longer formatted to suit another
+  repository's formatter, which may rewrite them on its first run.
+
 ## v0.1.0 - 12-31-2026
 
 - First version, split from the `module/` folder of `odoo-addons-template` v0.7.0. The

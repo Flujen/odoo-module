@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="new_module_2_demo" model="new.module.2">
+        <field name="name">New module 2 (demo)</field>
+    </record>
+</odoo>

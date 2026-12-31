@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="new_module_2_wizard_view_form" model="ir.ui.view">
+        <field name="name">new.module.2.wizard.form</field>
+        <field name="model">new.module.2.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="record_ids" />
+                <footer>
+                    <button
+                        name="action_archive_records"
+                        type="object"
+                        string="Archive"
+                        class="btn-primary"
+                    />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="new_module_2_wizard_action" model="ir.actions.act_window">
+        <field name="name">Archive</field>
+        <field name="res_model">new.module.2.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_new_module_2" />
+    </record>
+</odoo>

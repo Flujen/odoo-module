@@ -3,22 +3,20 @@
 [Copier](https://copier.readthedocs.io/) template to create and maintain Odoo 18.0, 19.0
 and 20.0 modules the Flujen way.
 
-Needs Copier 9.6 or later. The commands use `--trust` because, when it creates a module,
-the template reads the `.copier-answers.yml` of the parent folder, the one of the
-repository.
+Needs Copier 9.6 or later. It is standalone: it reads nothing outside the module folder
+and needs no particular repository around it.
 
 ## Create a module
 
-From the root of a module repository:
+From the folder where the module will live:
 
 ```bash
-copier copy --trust gh:Flujen/odoo-module library_book
+copier copy gh:Flujen/odoo-module new_module
 ```
 
-The technical name comes from the folder. The Odoo version, author, website and license
-are proposed from what the repository says, and are saved in
-`library_book/.copier-answers.yml`: the module takes them along if it moves to another
-repository.
+The technical name comes from the folder. The defaults are Odoo 19.0, author `Flujen`,
+website `https://github.com/Flujen` and license LGPL-3. The answers are saved in
+`new_module/.copier-answers.yml`.
 
 Optional parts can be added, each with an example to replace:
 
@@ -39,7 +37,7 @@ module.
 It only adds `.copier-answers.yml`; nothing else is created or changed.
 
 ```bash
-copier copy --trust -d adopt=true gh:Flujen/odoo-module my_module
+copier copy -d adopt=true gh:Flujen/odoo-module my_module
 ```
 
 ## Update from the template
@@ -47,12 +45,12 @@ copier copy --trust -d adopt=true gh:Flujen/odoo-module my_module
 With your changes committed:
 
 ```bash
-cd library_book && copier update --trust
+cd new_module && copier update
 ```
 
 `update` only changes `__manifest__.py` and the answers. **Code is not touched**: no
-Python, XML, CSV, JavaScript, SCSS, icons or `readme/` fragments. It does not delete or
-recreate files either. In an adopted module it changes no file of the module.
+Python, XML, CSV, JavaScript, SCSS, icons or `README.rst`. It does not delete or recreate files
+either. In an adopted module it changes no file of the module.
 
 It does not migrate a module to another Odoo version: do not change `odoo_version` when
 updating.

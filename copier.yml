@@ -2,12 +2,6 @@ _min_copier_version: "9.6"
 _subdirectory: template
 _templates_suffix: .jinja
 
-# Answers of the repository that holds the module. They only give defaults on creation:
-# each module then keeps its own, because they cannot be read on update.
-_external_data:
-  # Full path: a relative one is not found if the module folder does not exist yet
-  repo: "{{ _copier_conf.dst_path | string | realpath | dirname }}/.copier-answers.yml"
-
 # "copier update" does not regenerate code: only the manifest and the answers
 _exclude:
   - "{% if _copier_operation == 'update' %}*.py{% endif %}"
@@ -51,23 +45,23 @@ odoo_version:
   type: str
   help: Odoo version
   choices: ["18.0", "19.0", "20.0"]
-  default: "{{ _external_data.repo.odoo_version | default('19.0', true) }}"
+  default: "19.0"
 
 org_name:
   type: str
   help: Author in the manifest
-  default: "{{ _external_data.repo.org_name | default('Flujen', true) }}"
+  default: "Flujen"
 
 repo_website:
   type: str
   help: Website in the manifest
-  default: "{{ _external_data.repo.repo_website | default('https://github.com/Flujen', true) }}"
+  default: "https://github.com/Flujen"
 
 license:
   type: str
   help: Module license
   choices: [LGPL-3, AGPL-3, OPL-1]
-  default: "{{ _external_data.repo.license | default('LGPL-3', true) }}"
+  default: "LGPL-3"
 
 with_model:
   when: "{{ not adopt }}"
