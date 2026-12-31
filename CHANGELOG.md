@@ -4,6 +4,8 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
 ## Unreleased
 
+- A new model comes with an example of extending it with `_inherit`: a field, an inherited
+  view and a test. Existing modules do not get it.
 - Every new module has tests: one with no model, `controllers` or `data` checks that it
   installs. Existing modules get no test, because `update` does not touch code.
 - The `static` part loads everything under `static/src`, not only `js/*.js` and

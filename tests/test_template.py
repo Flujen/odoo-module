@@ -86,6 +86,7 @@ class TestTemplate(unittest.TestCase):
         self.assertIn("module_name: library_book",
                       (book / ".copier-answers.yml").read_text())
         self.assertTrue((book / "models/library_book.py").is_file())
+        self.assertTrue((book / "models/library_book_inherit.py").is_file())
         self.assertIn("============", (book / "README.rst").read_text().splitlines())
 
         # The answers file of the parent folder is not read
@@ -117,7 +118,7 @@ class TestTemplate(unittest.TestCase):
 
         # v0.2.0 of the template changes code, drops a view and adds a manifest key
         template = self.src / "template"
-        replace(next(template.glob("*models*/*model_name*.py.jinja")),
+        replace(next(template.glob("*models*/*}}.py.jinja")),
                 "name = fields.Char(required=True)", "name = fields.Char()")
         replace(template / "__manifest__.py.jinja", '"installable": True,',
                 '"installable": True,\n    "application": False,')

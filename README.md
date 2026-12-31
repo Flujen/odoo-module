@@ -21,6 +21,9 @@ website `https://github.com/Flujen` and license LGPL-3. The answers are saved in
 Every new module comes with at least one test. With no model, `controllers` or `data`, it
 only checks that the module installs: add your own tests with your code.
 
+A model brings an example of how to extend one with `_inherit`: a second class that adds a
+field, the view that shows it and its test. Delete it if you do not need it.
+
 Optional parts can be added, each with an example to replace:
 
 | Part          | Example it brings                        |
