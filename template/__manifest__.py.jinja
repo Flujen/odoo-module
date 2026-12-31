@@ -1,0 +1,41 @@
+{
+    "name": "{{ module_title }}",
+    "summary": "{{ module_title }}",
+    "category": "Uncategorized",
+    "version": "{{ odoo_version }}.1.0.0",
+    "author": "{{ org_name }}",
+    "website": "{{ repo_website }}",
+    "license": "{{ license }}",
+    "depends": ["{{ 'web' if 'report' in components or 'static' in components else 'base' }}"],
+{%- if with_model or 'data' in components %}
+    "data": [
+{%- if with_model %}
+        "security/{{ 'ir.access' if odoo_version >= '20' else 'ir.model.access' }}.csv",
+{%- endif %}
+{%- if 'data' in components %}
+        "data/ir_config_parameter_data.xml",
+{%- endif %}
+{%- if with_model %}
+        "views/{{ model_name.replace('.', '_') }}_views.xml",
+{%- endif %}
+{%- if 'wizard' in components %}
+        "wizard/{{ model_name.replace('.', '_') }}_wizard_views.xml",
+{%- endif %}
+{%- if 'report' in components %}
+        "report/{{ model_name.replace('.', '_') }}_report.xml",
+{%- endif %}
+    ],
+{%- endif %}
+{%- if 'demo' in components %}
+    "demo": ["demo/{{ model_name.replace('.', '_') if with_model else 'res_partner' }}_demo.xml"],
+{%- endif %}
+{%- if 'static' in components %}
+    "assets": {
+        "web.assets_backend": [
+            "{{ module_name }}/static/src/js/*.js",
+            "{{ module_name }}/static/src/scss/*.scss",
+        ],
+    },
+{%- endif %}
+    "installable": True,
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="{{ model_name.replace('.', '_') }}_report" model="ir.actions.report">
+        <field name="name">{{ module_title }}</field>
+        <field name="model">{{ model_name }}</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">{{ module_name }}.{{ model_name.replace('.', '_') }}_document</field>
+        <field name="binding_model_id" ref="model_{{ model_name.replace('.', '_') }}" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="{{ model_name.replace('.', '_') }}_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 t-field="doc.name" />
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

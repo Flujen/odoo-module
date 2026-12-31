@@ -1,0 +1,104 @@
+_min_copier_version: "9.6"
+_subdirectory: template
+_templates_suffix: .jinja
+
+# Answers of the repository that holds the module. They only give defaults on creation:
+# each module then keeps its own, because they cannot be read on update.
+_external_data:
+  # Full path: a relative one is not found if the module folder does not exist yet
+  repo: "{{ _copier_conf.dst_path | string | realpath | dirname }}/.copier-answers.yml"
+
+# "copier update" does not regenerate code: only the manifest and the answers
+_exclude:
+  - "{% if _copier_operation == 'update' %}*.py{% endif %}"
+  - "{% if _copier_operation == 'update' %}!__manifest__.py{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.xml{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.csv{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.js{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.scss{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.rst{% endif %}"
+  - "{% if _copier_operation == 'update' %}*.png{% endif %}"
+  # An adopted module belongs to its author: only the answers are written
+  - "{% if adopt %}*{% endif %}"
+  - "{% if adopt %}!.copier-answers.yml{% endif %}"
+
+# Not asked: set with -d adopt=true, and kept in the answers so update leaves code alone
+adopt:
+  when: "{{ adopt | default(false) }}"
+  type: bool
+  default: false
+
+module_name:
+  type: str
+  help: Technical name of the module (for example library_book)
+  default: "{{ _copier_conf.dst_path | string | realpath | basename }}"
+  validator: >-
+    {% if not (module_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Use lowercase letters, digits and underscores, starting with a letter.
+    {% endif %}
+
+module_title:
+  when: "{{ not adopt }}"
+  type: str
+  help: Name shown to users
+  default: "{{ module_name.replace('_', ' ') | capitalize }}"
+  validator: >-
+    {% if not module_title or module_title | regex_search('["<>&\\\\]') %}
+    Write a name without double quotes, backslashes, <, > or &.
+    {% endif %}
+
+odoo_version:
+  type: str
+  help: Odoo version
+  choices: ["18.0", "19.0", "20.0"]
+  default: "{{ _external_data.repo.odoo_version | default('19.0', true) }}"
+
+org_name:
+  type: str
+  help: Author in the manifest
+  default: "{{ _external_data.repo.org_name | default('Flujen', true) }}"
+
+repo_website:
+  type: str
+  help: Website in the manifest
+  default: "{{ _external_data.repo.repo_website | default('https://github.com/Flujen', true) }}"
+
+license:
+  type: str
+  help: Module license
+  choices: [LGPL-3, AGPL-3, OPL-1]
+  default: "{{ _external_data.repo.license | default('LGPL-3', true) }}"
+
+with_model:
+  when: "{{ not adopt }}"
+  type: bool
+  help: Include a model with access rights, views, menu and test?
+  default: true
+
+model_name:
+  when: "{{ with_model and not adopt }}"
+  type: str
+  help: Odoo model name
+  default: "{{ module_name.replace('_', '.') }}"
+  validator: >-
+    {% if not (model_name | regex_search('^[a-z][a-z0-9_]*([.][a-z0-9_]+)*$')) %}
+    Use lowercase letters, digits, dots and underscores.
+    {% endif %}
+
+components:
+  when: "{{ not adopt }}"
+  type: str
+  help: Optional parts (select with the space bar)
+  multiselect: true
+  choices:
+    "controllers: web routes": controllers
+    "data: records loaded on install": data
+    "demo: demonstration data": demo
+    "wizard: assistant dialog (needs a model)": wizard
+    "report: PDF report (needs a model)": report
+    "static: icon, JavaScript and styles": static
+  default: []
+  validator: >-
+    {% if not with_model and ('wizard' in components or 'report' in components) %}
+    wizard and report need a model.
+    {% endif %}

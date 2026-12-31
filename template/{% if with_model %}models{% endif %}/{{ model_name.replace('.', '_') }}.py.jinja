@@ -1,0 +1,9 @@
+from odoo import fields, models
+
+
+class {{ model_name.replace('.', '_').split('_') | map('capitalize') | join('') }}(models.Model):
+    _name = "{{ model_name }}"
+    _description = "{{ module_title }}"
+
+    name = fields.Char(required=True)
+    active = fields.Boolean(default=True)

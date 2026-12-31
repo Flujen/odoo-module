@@ -1,0 +1,7 @@
+from odoo.tests.common import TransactionCase
+
+
+class TestData(TransactionCase):
+    def test_parameter(self):
+        parameter = self.env.ref("{{ module_name }}.example_parameter")
+        self.assertEqual(parameter.key, "{{ module_name }}.example")

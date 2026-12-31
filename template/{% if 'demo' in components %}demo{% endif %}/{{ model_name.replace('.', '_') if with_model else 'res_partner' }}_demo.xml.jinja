@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+{%- if with_model %}
+    <record id="{{ model_name.replace('.', '_') }}_demo" model="{{ model_name }}">
+{%- else %}
+    <record id="res_partner_demo" model="res.partner">
+{%- endif %}
+        <field name="name">{{ module_title }} (demo)</field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+{%- if odoo_version >= '20' -%}
+id,name,model_id,group_id/id,operation,domain
+access_{{ model_name.replace('.', '_') }}_user,{{ model_name.replace('.', '_') }}.user,{{ model_name }},base.group_user,crud,
+{% if 'wizard' in components %}access_{{ model_name.replace('.', '_') }}_wizard_user,{{ model_name.replace('.', '_') }}_wizard.user,{{ model_name }}.wizard,base.group_user,crud,
+{% endif %}{% else -%}
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_{{ model_name.replace('.', '_') }}_user,{{ model_name.replace('.', '_') }}.user,model_{{ model_name.replace('.', '_') }},base.group_user,1,1,1,1
+{% if 'wizard' in components %}access_{{ model_name.replace('.', '_') }}_wizard_user,{{ model_name.replace('.', '_') }}_wizard.user,model_{{ model_name.replace('.', '_') }}_wizard,base.group_user,1,1,1,1
+{% endif %}{% endif %}

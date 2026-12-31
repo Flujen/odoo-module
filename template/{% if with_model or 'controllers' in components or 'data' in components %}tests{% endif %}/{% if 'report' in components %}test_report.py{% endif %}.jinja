@@ -1,0 +1,10 @@
+from odoo.tests.common import TransactionCase
+
+
+class TestReport(TransactionCase):
+    def test_render(self):
+        record = self.env["{{ model_name }}"].create({"name": "Test record"})
+        content = self.env["ir.actions.report"]._render_qweb_html(
+            "{{ module_name }}.{{ model_name.replace('.', '_') }}_report", record.ids
+        )[0]
+        self.assertIn("Test record", content.decode())

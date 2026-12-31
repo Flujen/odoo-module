@@ -1,0 +1,8 @@
+import {registry} from "@web/core/registry";
+
+// Example service: use it with useService("{{ module_name }}.greeting")
+registry.category("services").add("{{ module_name }}.greeting", {
+    start() {
+        return {greet: (name) => `Hello, ${name}`};
+    },
+});
