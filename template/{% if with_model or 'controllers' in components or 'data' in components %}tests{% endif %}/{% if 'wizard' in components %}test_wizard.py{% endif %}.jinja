@@ -2,7 +2,7 @@ from odoo.tests.common import TransactionCase
 
 
 class TestWizard(TransactionCase):
-    def test_archive(self):
+    def test_archive(self) -> None:
         record = self.env["{{ model_name }}"].create({"name": "Test"})
         wizard = self.env["{{ model_name }}.wizard"].with_context(active_ids=record.ids)
         wizard.create({}).action_archive_records()

@@ -10,6 +10,6 @@ class {{ model_name.replace('.', '_').split('_') | map('capitalize') | join('') 
         default=lambda self: self.env.context.get("active_ids"),
     )
 
-    def action_archive_records(self):
+    def action_archive_records(self) -> dict[str, str]:
         self.record_ids.action_archive()
         return {"type": "ir.actions.act_window_close"}
