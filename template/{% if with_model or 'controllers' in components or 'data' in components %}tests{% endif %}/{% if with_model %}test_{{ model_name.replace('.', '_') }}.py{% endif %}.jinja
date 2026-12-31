@@ -2,6 +2,6 @@ from odoo.tests.common import TransactionCase
 
 
 class Test{{ model_name.replace('.', '_').split('_') | map('capitalize') | join('') }}(TransactionCase):
-    def test_create(self):
+    def test_create(self) -> None:
         record = self.env["{{ model_name }}"].create({"name": "Test"})
         self.assertTrue(record.active)

@@ -1,8 +1,8 @@
 from odoo import http
-from odoo.http import request
+from odoo.http import Response, request
 
 
 class {{ module_name.split('_') | map('capitalize') | join('') }}Controller(http.Controller):
     @http.route("/{{ module_name }}/ping", type="http", auth="user", methods=["GET"])
-    def ping(self):
+    def ping(self) -> Response:
         return request.make_json_response({"status": "ok"})
