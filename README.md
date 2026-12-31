@@ -61,13 +61,13 @@ updating.
 ## Developing the template
 
 ```bash
-tests/test_template.sh
+tests/test_template.py
 ```
 
 To install the sample modules in Odoo and run their tests, with Docker:
 
 ```bash
-tests/test_odoo.sh 19.0
+tests/test_odoo.py 19.0
 ```
 
 Copier uses the last tag. To publish a version: run the tests, write the change in

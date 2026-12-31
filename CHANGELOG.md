@@ -8,6 +8,7 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
   installs. Existing modules get no test, because `update` does not touch code.
 - The `static` part loads everything under `static/src`, not only `js/*.js` and
   `scss/*.scss`. `update` brings this to the manifest of existing modules.
+- The template's own tests are written in Python instead of Bash.
 
 ## v0.3.0 - 12-31-2026
 

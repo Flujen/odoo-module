@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "copier>=9.6"
-      - run: tests/test_template.sh
+      - run: tests/test_template.py
 
   odoo:
     runs-on: ubuntu-latest
@@ -36,4 +36,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "copier>=9.6"
-      - run: tests/test_odoo.sh ${{ matrix.version }}
+      - run: tests/test_odoo.py ${{ matrix.version }}
