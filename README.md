@@ -18,6 +18,9 @@ The technical name comes from the folder. The defaults are Odoo 19.0, author `Fl
 website `https://github.com/Flujen` and license LGPL-3. The answers are saved in
 `new_module/.copier-answers.yml`.
 
+Every new module comes with at least one test. With no model, `controllers` or `data`, it
+only checks that the module installs: add your own tests with your code.
+
 Optional parts can be added, each with an example to replace:
 
 | Part          | Example it brings                        |

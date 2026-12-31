@@ -32,8 +32,7 @@
 {%- if 'static' in components %}
     "assets": {
         "web.assets_backend": [
-            "{{ module_name }}/static/src/js/*.js",
-            "{{ module_name }}/static/src/scss/*.scss",
+            "{{ module_name }}/static/src/**/*",
         ],
     },
 {%- endif %}

@@ -1,0 +1,8 @@
+from odoo.tests.common import TransactionCase
+
+
+class TestInstall(TransactionCase):
+    def test_installed(self) -> None:
+        # 18.0 runs the test before marking the module as installed
+        state = self.env.ref("base.module_{{ module_name }}").state
+        self.assertIn(state, ("installed", "to install"))

@@ -64,4 +64,6 @@ if ! [[ "$summary" =~ ^0\ failed,\ 0\ error\(s\)\ of\ [1-9] ]]; then
   echo "ERROR Odoo $version: $summary" >&2
   exit 1
 fi
+# The module with nothing else has to run its own test
+grep -q 'TestInstall' "$log" || { echo "ERROR Odoo $version: no install test" >&2; exit 1; }
 echo "OK Odoo $version: $summary"

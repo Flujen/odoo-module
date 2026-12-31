@@ -53,6 +53,10 @@ test ! -e "$repo/empty_module/models" || fail "unwanted model"
 for part in controllers data demo wizard report static tests; do
   test -d "$repo/full_module/$part" || fail "missing $part"
 done
+test -f "$repo/empty_module/tests/test_install.py" || fail "module without tests"
+test ! -e "$repo/full_module/tests/test_install.py" || fail "unwanted install test"
+grep -q '"full_module/static/src/\*\*/\*"' "$repo/full_module/__manifest__.py" ||
+  fail "assets outside js and scss are not loaded"
 
 echo "=== Update does not touch code"
 (
