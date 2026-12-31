@@ -18,12 +18,11 @@ trap cleanup EXIT
 # Copied without .git to test the current content and not the last tag
 mkdir "$work/src" "$work/addons"
 cp -R "$template/copier.yml" "$template/template" "$work/src/"
-printf 'odoo_version: "%s"\n' "$version" >"$work/addons/.copier-answers.yml"
 
 new_module() {
   local name="$1"
   shift
-  copier copy --trust --defaults --quiet "$@" "$work/src" "$work/addons/$name"
+  copier copy --defaults --quiet -d odoo_version="$version" "$@" "$work/src" "$work/addons/$name"
 }
 new_module library_book
 new_module empty_module -d with_model=false

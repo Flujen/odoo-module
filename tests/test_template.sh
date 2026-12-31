@@ -17,7 +17,7 @@ fail() {
   echo "ERROR: $1" >&2
   exit 1
 }
-new() { copier copy --trust --defaults --quiet "$@"; }
+new() { copier copy --defaults --quiet "$@"; }
 
 # A repository with the current template, to test uncommitted content
 src="$work/src"
@@ -25,22 +25,19 @@ mkdir "$src"
 cp -R "$template/copier.yml" "$template/template" "$src/"
 (cd "$src" && git init --quiet && commit v1 && tag v0.1.0)
 
-# A module repository with its answers
+# A repository that holds modules, with answers the template must ignore
 repo="$work/repo"
 mkdir "$repo"
-cat >"$repo/.copier-answers.yml" <<'YAML'
-license: AGPL-3
-odoo_version: "19.0"
-org_name: Acme
-repo_website: https://example.com/acme
-YAML
+echo 'org_name: Ignored' >"$repo/.copier-answers.yml"
 (cd "$repo" && git init --quiet && commit repo)
 
 echo "=== Create"
-new "$src" "$repo/library_book"
+new -d license=AGPL-3 -d org_name=Acme -d repo_website=https://example.com/acme \
+  "$src" "$repo/library_book"
 mkdir "$repo/empty_module"
 (cd "$repo/empty_module" && new -d with_model=false "$src" .)
-grep -q '"author": "Acme"' "$repo/empty_module/__manifest__.py" || fail "author with destination ."
+grep -q '"author": "Flujen"' "$repo/empty_module/__manifest__.py" ||
+  fail "read the answers of the parent folder"
 new -d components='[controllers, data, demo, wizard, report, static]' \
   "$src" "$repo/full_module"
 manifest="$repo/library_book/__manifest__.py"
@@ -51,15 +48,11 @@ grep -q 'example.com/acme' "$manifest" || fail "website"
 grep -q 'module_name: library_book' "$repo/library_book/.copier-answers.yml" ||
   fail "the name did not come from the folder"
 test -f "$repo/library_book/models/library_book.py" || fail "missing model"
+grep -qx '============' "$repo/library_book/README.rst" || fail "missing README"
 test ! -e "$repo/empty_module/models" || fail "unwanted model"
 for part in controllers data demo wizard report static tests; do
   test -d "$repo/full_module/$part" || fail "missing $part"
 done
-
-echo "=== Without repository answers, Flujen defaults apply"
-mkdir "$work/alone"
-new "$src" "$work/alone/solo_module"
-grep -q '"author": "Flujen"' "$work/alone/solo_module/__manifest__.py" || fail "author"
 
 echo "=== Update does not touch code"
 (
@@ -70,6 +63,7 @@ echo "=== Update does not touch code"
   rm __manifest__.py.bak
   echo "    author_name = fields.Char()" >>models/library_book.py
   echo "# mine" >>security/ir.model.access.csv
+  echo "Mine." >>README.rst
   rm tests/test_library_book.py
   commit person
 )
@@ -85,7 +79,7 @@ cp -R "$repo/library_book" "$work/before"
   rm "template/{% if with_model %}views{% endif %}/{{ model_name.replace('.', '_') }}_views.xml.jinja"
   commit v2 && tag v0.2.0
 )
-(cd "$repo/library_book" && copier update --trust --defaults --quiet)
+(cd "$repo/library_book" && copier update --defaults --quiet)
 cd "$repo/library_book"
 grep -q '_commit: v0.2.0' .copier-answers.yml || fail "not updated"
 grep -q '"application": False' __manifest__.py || fail "new key not added"
@@ -107,7 +101,7 @@ diff -x .copier-answers.yml "$work/old.orig" "$repo/old_module" ||
   fail "module was overwritten"
 test -f "$repo/old_module/.copier-answers.yml" || fail "missing answers"
 (cd "$repo" && commit adopted)
-(cd "$repo/old_module" && copier update --trust --defaults --quiet)
+(cd "$repo/old_module" && copier update --defaults --quiet)
 diff -x .copier-answers.yml "$work/old.orig" "$repo/old_module" || fail "module was touched"
 
 echo "OK"
