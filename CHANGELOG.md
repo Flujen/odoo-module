@@ -5,6 +5,7 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 ## v0.3.0 - 12-31-2026
 
 - The generated Python code has type hints. Existing modules keep their code.
+- The template is published under the MIT license.
 
 ## v0.2.0 - 12-31-2026
 
