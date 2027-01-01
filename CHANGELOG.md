@@ -2,7 +2,7 @@
 
 Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
-## Unreleased
+## v0.5.0 - 01-01-2027
 
 - New modules bring an empty `i18n` folder for their translations, and `update` never
   touches it. Modules created with v0.4.0 or earlier do not get it.
