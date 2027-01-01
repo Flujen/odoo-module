@@ -15,9 +15,11 @@ import time
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent
+ALL_PARTS = "components=[controllers, data, demo, wizard, report, static]"
 MODULES = {
     "library_book": [],
-    "full_module": ["components=[controllers, data, demo, wizard, report, static]"],
+    "full_module": [ALL_PARTS],
+    "added_later": [],  # gets every part after it was created
 }
 
 
@@ -31,16 +33,32 @@ def quiet(*command):
                stderr=subprocess.DEVNULL)
 
 
+def commit(repo):
+    git = ("git", "-C", str(repo), "-c", "user.name=test",
+           "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false")
+    if not (repo / ".git").exists():
+        run("git", "init", "--quiet", str(repo))
+    run(*git, "add", "-A")
+    run(*git, "commit", "--quiet", "-m", "test")
+
+
 def generate(work, version):
-    # Copied without .git to test the current content and not the last tag
+    # A repository with the current content, to test it and not the last tag
     source = work / "src"
     shutil.copytree(TEMPLATE / "template", source / "template")
     shutil.copy(TEMPLATE / "copier.yml", source)
+    commit(source)
+    run("git", "-C", str(source), "tag", "v1.0.0")
     for name, answers in MODULES.items():
         options = [word for answer in [f"odoo_version={version}", *answers]
                    for word in ("-d", answer)]
         run("copier", "copy", "--defaults", "--quiet", *options, str(source),
             str(work / "addons" / name))
+    added = work / "addons" / "added_later"
+    commit(added)
+    run("copier", "update", "--defaults", "--quiet", "-r", ":current:",
+        "-x", "add_parts", "-d", ALL_PARTS, str(added))
+    shutil.rmtree(added / ".git")
 
 
 def make_readable(folder):
@@ -94,7 +112,7 @@ def problem(status, log):
 
 
 def main(version):
-    work = Path(tempfile.mkdtemp())
+    work = Path(tempfile.mkdtemp()).resolve()  # "update" rejects symlinked paths
     network = f"test-odoo-module-{os.getpid()}"
     database = f"{network}-db"
     try:

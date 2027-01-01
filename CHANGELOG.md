@@ -9,6 +9,9 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 - Every new module has the same base: a model with access rights, views, menu and test.
   The `with_model` question is gone. `update` keeps the manifest of a module created
   without a model.
+- Optional parts can be added to an existing module:
+  `copier update -r :current: -x add_parts`.
+- Needs Copier 9.8 or later.
 - The `static` part loads everything under `static/src`, not only `js/*.js` and
   `scss/*.scss`. `update` brings this to the manifest of existing modules.
 - The template's own tests are written in Python instead of Bash.

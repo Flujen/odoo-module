@@ -3,7 +3,7 @@
 [Copier](https://copier.readthedocs.io/) template to create and maintain Odoo 18.0, 19.0
 and 20.0 modules the Flujen way.
 
-Needs Copier 9.6 or later. It is standalone: it reads nothing outside the module folder
+Needs Copier 9.8 or later. It is standalone: it reads nothing outside the module folder
 and needs no particular repository around it.
 
 ## Create a module
@@ -22,7 +22,8 @@ Every new module has the same base: a model with its access rights, views, menu 
 It also brings an example of how to extend a model with `_inherit`: a second class that adds
 a field, the view that shows it and its test. Delete it if you do not need it.
 
-Optional parts can be added, each with an example to replace:
+Optional parts can be added, when creating the module or later, each with an example to
+replace:
 
 | Part          | Example it brings                        |
 | ------------- | ---------------------------------------- |
@@ -35,6 +36,29 @@ Optional parts can be added, each with an example to replace:
 
 The generated access rights give internal users full access: adjust them before using the
 module.
+
+## Add parts later
+
+With your changes committed:
+
+```bash
+cd new_module && copier update -r :current: -x add_parts
+```
+
+It asks the questions again with your answers: mark the new parts and accept the rest. Your
+changes are kept; if you edited the same lines the template adds to, you get a conflict to
+resolve. To do it without questions:
+
+```bash
+copier update --defaults -r :current: -x add_parts -d components='[controllers, demo]'
+```
+
+The list **replaces** the previous one, so name the parts the module already has too: the
+files of a part left out are deleted (`git diff` shows it and `git restore .` undoes it).
+
+`-r :current:` stays on the template version the module was created with, and `-x add_parts`
+lets `update` write code. Neither does anything in an adopted module, and they are not for a
+module created without a model.
 
 ## Adopt an existing module
 
@@ -52,7 +76,7 @@ With your changes committed:
 cd new_module && copier update
 ```
 
-`update` only changes `__manifest__.py` and the answers. **Code is not touched**: no
+Without `-x add_parts`, `update` only changes `__manifest__.py` and the answers. **Code is not touched**: no
 Python, XML, CSV, JavaScript, SCSS, icons or `README.rst`. It does not delete or recreate files
 either. In an adopted module it changes no file of the module.
 

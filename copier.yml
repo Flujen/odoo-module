@@ -1,17 +1,19 @@
-_min_copier_version: "9.6"
+_min_copier_version: "9.8"
 _subdirectory: template
 _templates_suffix: .jinja
 
-# "copier update" does not regenerate code: only the manifest and the answers
+# "copier update" does not regenerate code: only the manifest and the answers.
+# With -x add_parts it does, to add optional parts to an existing module. It is an
+# exclude pattern that matches nothing: unlike -d, Copier applies it to every render.
 _exclude:
-  - "{% if _copier_operation == 'update' %}*.py{% endif %}"
-  - "{% if _copier_operation == 'update' %}!__manifest__.py{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.xml{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.csv{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.js{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.scss{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.rst{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.png{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.py{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}!__manifest__.py{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.xml{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.csv{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.js{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.scss{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.rst{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.png{% endif %}"
   # A module created without a model (up to v0.3.0) keeps its manifest as it is
   - "{% if _copier_operation == 'update' and not with_model | default(true) %}__manifest__.py{% endif %}"
   # An adopted module belongs to its author: only the answers are written

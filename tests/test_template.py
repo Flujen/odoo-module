@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests what the template promises with Copier: create, update without touching code and
-adopt an existing module. Needs copier and git.
+"""Tests what the template promises with Copier: create, update without touching code, add
+parts and adopt an existing module. Needs copier and git.
 
 Usage: tests/test_template.py
 """
@@ -139,6 +139,36 @@ class TestTemplate(unittest.TestCase):
                     f"conflict in {path}")
         self.assertEqual(before, snapshot(book), "code was touched")
 
+    def add_parts(self, module, parts):
+        commit(self.repo, "before adding")
+        run("copier", "update", "--defaults", "--quiet", "-r", ":current:",
+            "-x", "add_parts", "-d", f"components={parts}", cwd=module)
+        for path in module.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(b"\n<<<<<<<", path.read_bytes(), f"conflict in {path}")
+
+    def test_add_parts(self):
+        book = self.library_book()
+        # The person changes the module and deletes the inheritance example
+        with open(book / "models/library_book.py", "a") as file:
+            file.write("    author_name = fields.Char()\n")
+        replace(book / "__manifest__.py", '"depends": ["base"]',
+                '"depends": ["base", "mail"]')
+        (book / "models/library_book_inherit.py").unlink()
+
+        self.add_parts(book, "[demo]")
+        self.add_parts(book, "[demo, wizard]")
+
+        for part in ("demo/library_book_demo.xml", "wizard/library_book_wizard.py",
+                     "tests/test_wizard.py"):
+            self.assertTrue((book / part).is_file(), part)
+        manifest = (book / "__manifest__.py").read_text()
+        for expected in ('"depends": ["base", "mail"]', "demo/library_book_demo.xml",
+                         "wizard/library_book_wizard_views.xml"):
+            self.assertIn(expected, manifest)
+        self.assertIn("author_name", (book / "models/library_book.py").read_text())
+        self.assertFalse((book / "models/library_book_inherit.py").exists())
+
     def test_update_of_a_module_without_model(self):
         """Modules created up to v0.3.0 could have no model."""
         module = self.new("no_model")
@@ -172,6 +202,9 @@ class TestTemplate(unittest.TestCase):
 
         commit(self.repo, "adopted")
         run("copier", "update", "--defaults", "--quiet", cwd=old)
+        self.assertEqual(original, files(), "module was touched")
+        run("copier", "update", "--defaults", "--quiet", "-r", ":current:",
+            "-x", "add_parts", "-d", "components=[demo]", cwd=old)
         self.assertEqual(original, files(), "module was touched")
 
 
