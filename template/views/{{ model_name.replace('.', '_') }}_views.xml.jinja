@@ -43,9 +43,5 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem
-        id="{{ model_name.replace('.', '_') }}_menu"
-        name="{{ module_title }}"
-        action="{{ model_name.replace('.', '_') }}_action"
-    />
+    <menuitem id="{{ model_name.replace('.', '_') }}_menu" name="{{ module_title }}" action="{{ model_name.replace('.', '_') }}_action" />
 </odoo>
