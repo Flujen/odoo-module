@@ -14,6 +14,7 @@ _exclude:
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.scss{% endif %}"
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.rst{% endif %}"
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.png{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}i18n{% endif %}"
   # An adopted module belongs to its author: only the answers are written
   - "{% if adopt %}*{% endif %}"
   - "{% if adopt %}!.copier-answers.yml{% endif %}"

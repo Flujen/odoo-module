@@ -2,6 +2,13 @@
 
 Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
+## v0.5.0 - 01-01-2027
+
+- New modules bring an empty `i18n` folder for their translations, and `update` never
+  touches it. Modules created with v0.4.0 or earlier do not get it.
+- The README explains how to translate a module, and warns that changing `model_name`
+  replaces the model.
+
 ## v0.4.0 - 01-01-2027
 
 - A new model comes with an example of extending it with `_inherit`: a field, an inherited

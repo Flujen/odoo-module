@@ -96,7 +96,7 @@ class TestTemplate(unittest.TestCase):
     def test_create_only_the_base(self):
         plain = self.new("plain_module")
         self.assertEqual(
-            {"models", "security", "tests", "views"},
+            {"i18n", "models", "security", "tests", "views"},
             {path.name for path in plain.iterdir() if path.is_dir()})
         self.assertTrue((plain / "models/plain_module.py").is_file())
         self.assertTrue((plain / "models/plain_module_inherit.py").is_file())
@@ -123,16 +123,19 @@ class TestTemplate(unittest.TestCase):
             with open(book / name, "a") as file:
                 file.write(line + "\n")
         (book / "tests/test_library_book.py").unlink()
+        (book / "i18n/es_AR.po").write_text("# mine\n")
         commit(self.repo, "person")
         before = snapshot(book)
 
-        # v0.2.0 of the template changes code, drops a view and adds a manifest key
+        # v0.2.0 of the template changes code, drops a view, and adds a translation and a
+        # manifest key
         template = self.src / "template"
         replace(next(template.glob("*models*/*}}.py.jinja")),
                 "name = fields.Char(required=True)", "name = fields.Char()")
         replace(template / "__manifest__.py.jinja", '"installable": True,',
                 '"installable": True,\n    "application": False,')
         next(template.glob("*views*/*_views.xml.jinja")).unlink()
+        (template / "i18n/es_AR.po").write_text("# template\n")
         commit(self.src, "v2", tag="v0.2.0")
         run("copier", "update", "--defaults", "--quiet", cwd=book)
 
