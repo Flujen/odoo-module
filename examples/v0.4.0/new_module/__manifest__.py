@@ -6,7 +6,10 @@
     "author": "Flujen",
     "website": "https://github.com/Flujen",
     "license": "LGPL-3",
-    "depends": ["base"],
+    "depends": [
+        # Your own dependencies below
+        "base",
+    ],
     "data": [
         "security/ir.model.access.csv",
         "views/new_module_views.xml",
