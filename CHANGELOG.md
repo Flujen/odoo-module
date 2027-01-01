@@ -2,7 +2,7 @@
 
 Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
-## Unreleased
+## v0.4.0 - 01-01-2027
 
 - A new model comes with an example of extending it with `_inherit`: a field, an inherited
   view and their tests. Existing modules do not get it.
