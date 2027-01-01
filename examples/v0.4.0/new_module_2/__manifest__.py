@@ -6,10 +6,11 @@
     "author": "Flujen",
     "website": "https://github.com/Flujen",
     "license": "LGPL-3",
-    "depends": ["base"],
+    "depends": ["web"],
     "data": [
         "security/ir.model.access.csv",
         "views/new_module_2_views.xml",
+        "report/new_module_2_report.xml",
     ],
     "installable": True,
 }
