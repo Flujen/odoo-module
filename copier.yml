@@ -1,17 +1,19 @@
-_min_copier_version: "9.6"
+_min_copier_version: "9.8"
 _subdirectory: template
 _templates_suffix: .jinja
 
-# "copier update" does not regenerate code: only the manifest and the answers
+# "copier update" does not regenerate code: only the manifest and the answers.
+# With -x add_parts it does, to add optional parts to an existing module. It is an
+# exclude pattern that matches nothing: unlike -d, Copier applies it to every render.
 _exclude:
-  - "{% if _copier_operation == 'update' %}*.py{% endif %}"
-  - "{% if _copier_operation == 'update' %}!__manifest__.py{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.xml{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.csv{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.js{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.scss{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.rst{% endif %}"
-  - "{% if _copier_operation == 'update' %}*.png{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.py{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}!__manifest__.py{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.xml{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.csv{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.js{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.scss{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.rst{% endif %}"
+  - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.png{% endif %}"
   # An adopted module belongs to its author: only the answers are written
   - "{% if adopt %}*{% endif %}"
   - "{% if adopt %}!.copier-answers.yml{% endif %}"
@@ -63,14 +65,8 @@ license:
   choices: [LGPL-3, AGPL-3, OPL-1]
   default: "LGPL-3"
 
-with_model:
-  when: "{{ not adopt }}"
-  type: bool
-  help: Include a model with access rights, views, menu and test?
-  default: true
-
 model_name:
-  when: "{{ with_model and not adopt }}"
+  when: "{{ not adopt }}"
   type: str
   help: Odoo model name
   default: "{{ module_name.replace('_', '.') }}"
@@ -88,11 +84,7 @@ components:
     "controllers: web routes": controllers
     "data: records loaded on install": data
     "demo: demonstration data": demo
-    "wizard: assistant dialog (needs a model)": wizard
-    "report: PDF report (needs a model)": report
+    "wizard: assistant dialog": wizard
+    "report: PDF report": report
     "static: icon, JavaScript and styles": static
   default: []
-  validator: >-
-    {% if not with_model and ('wizard' in components or 'report' in components) %}
-    wizard and report need a model.
-    {% endif %}

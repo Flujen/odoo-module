@@ -15,6 +15,18 @@
         </field>
     </record>
 
+    <!-- Example of extending a view: it adds the field of {{ model_name.replace('.', '_') }}_inherit.py -->
+    <record id="{{ model_name.replace('.', '_') }}_view_form_inherit" model="ir.ui.view">
+        <field name="name">{{ model_name }}.form.inherit</field>
+        <field name="model">{{ model_name }}</field>
+        <field name="inherit_id" ref="{{ model_name.replace('.', '_') }}_view_form" />
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="note" />
+            </field>
+        </field>
+    </record>
+
     <record id="{{ model_name.replace('.', '_') }}_view_list" model="ir.ui.view">
         <field name="name">{{ model_name }}.list</field>
         <field name="model">{{ model_name }}</field>

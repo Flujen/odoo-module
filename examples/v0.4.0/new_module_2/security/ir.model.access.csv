@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_new_module_2_user,new_module_2.user,model_new_module_2,base.group_user,1,1,1,1
