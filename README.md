@@ -39,6 +39,9 @@ module.
 
 ## Add parts later
 
+If the module was created with v0.3.0 or earlier, [update it](#update-from-the-template) and
+commit first: with those versions the manifest would name files that are not created.
+
 With your changes committed:
 
 ```bash
@@ -73,12 +76,16 @@ copier copy -d adopt=true gh:Flujen/odoo-module my_module
 With your changes committed:
 
 ```bash
-cd new_module && copier update
+cd new_module && copier update --defaults
 ```
 
-Without `-x add_parts`, `update` only changes `__manifest__.py` and the answers. **Code is not touched**: no
-Python, XML, CSV, JavaScript, SCSS, icons or `README.rst`. It does not delete or recreate files
-either. In an adopted module it changes no file of the module.
+`--defaults` keeps your answers without asking. If you leave it out, do not mark new parts: the
+manifest would name files that are not created. To add them, see
+[Add parts later](#add-parts-later).
+
+Without `-x add_parts`, `update` only changes `__manifest__.py` and the answers. **Code is not
+touched**: no Python, XML, CSV, JavaScript, SCSS, icons or `README.rst`. It does not delete or
+recreate files either. In an adopted module it changes no file of the module.
 
 It does not migrate a module to another Odoo version: do not change `odoo_version` when
 updating.

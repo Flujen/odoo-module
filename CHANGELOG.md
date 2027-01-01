@@ -13,7 +13,8 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
   `static` does not conflict with them. If you had edited `depends`, the first `update`
   gives a conflict there, only once.
 - Optional parts can be added to an existing module:
-  `copier update -r :current: -x add_parts`.
+  `copier update -r :current: -x add_parts`. Update modules created with v0.3.0 or earlier
+  first.
 - Needs Copier 9.8 or later.
 - The `static` part loads everything under `static/src`, not only `js/*.js` and
   `scss/*.scss`. `update` brings this to the manifest of existing modules.

@@ -104,7 +104,11 @@ def problem(status, log):
            if re.search(rf" (ERROR|CRITICAL) | WARNING .*({names})", line)]
     if bad:
         return "\n".join(bad)
-    # Zero tests does not count as passing
+    # A module without tests does not count as passing
+    untested = [name for name in MODULES
+                if not re.search(rf"odoo\.tests\.stats: {name}: [1-9]\d* tests", log)]
+    if untested:
+        return f"no tests ran in: {', '.join(untested)}"
     summaries = re.findall(r"\d+ failed, \d+ error\(s\) of \d+ tests", log)
     if not summaries or not re.match(r"0 failed, 0 error\(s\) of [1-9]", summaries[-1]):
         return f"tests: {summaries[-1] if summaries else 'none ran'}"
