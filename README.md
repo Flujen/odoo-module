@@ -18,11 +18,9 @@ The technical name comes from the folder. The defaults are Odoo 19.0, author `Fl
 website `https://github.com/Flujen` and license LGPL-3. The answers are saved in
 `new_module/.copier-answers.yml`.
 
-Every new module comes with at least one test. With no model, `controllers` or `data`, it
-only checks that the module installs: add your own tests with your code.
-
-A model brings an example of how to extend one with `_inherit`: a second class that adds a
-field, the view that shows it and its test. Delete it if you do not need it.
+Every new module has the same base: a model with its access rights, views, menu and test.
+It also brings an example of how to extend a model with `_inherit`: a second class that adds
+a field, the view that shows it and its test. Delete it if you do not need it.
 
 Optional parts can be added, each with an example to replace:
 
@@ -31,8 +29,8 @@ Optional parts can be added, each with an example to replace:
 | `controllers` | `/<module>/ping` route for logged users  |
 | `data`        | System parameter                         |
 | `demo`        | A demonstration record                   |
-| `wizard`      | Dialog to archive records (needs model)  |
-| `report`      | PDF report (needs model)                 |
+| `wizard`      | Dialog to archive records                |
+| `report`      | PDF report                               |
 | `static`      | Icon, a JavaScript service and styles    |
 
 The generated access rights give internal users full access: adjust them before using the

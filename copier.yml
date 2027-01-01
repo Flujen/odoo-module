@@ -12,6 +12,8 @@ _exclude:
   - "{% if _copier_operation == 'update' %}*.scss{% endif %}"
   - "{% if _copier_operation == 'update' %}*.rst{% endif %}"
   - "{% if _copier_operation == 'update' %}*.png{% endif %}"
+  # A module created without a model (up to v0.3.0) keeps its manifest as it is
+  - "{% if _copier_operation == 'update' and not with_model | default(true) %}__manifest__.py{% endif %}"
   # An adopted module belongs to its author: only the answers are written
   - "{% if adopt %}*{% endif %}"
   - "{% if adopt %}!.copier-answers.yml{% endif %}"
@@ -21,6 +23,12 @@ adopt:
   when: "{{ adopt | default(false) }}"
   type: bool
   default: false
+
+# Not asked: kept for the modules created without a model, so update leaves them alone
+with_model:
+  when: "{{ not with_model | default(true) }}"
+  type: bool
+  default: true
 
 module_name:
   type: str
@@ -63,14 +71,8 @@ license:
   choices: [LGPL-3, AGPL-3, OPL-1]
   default: "LGPL-3"
 
-with_model:
-  when: "{{ not adopt }}"
-  type: bool
-  help: Include a model with access rights, views, menu and test?
-  default: true
-
 model_name:
-  when: "{{ with_model and not adopt }}"
+  when: "{{ not adopt }}"
   type: str
   help: Odoo model name
   default: "{{ module_name.replace('_', '.') }}"
@@ -88,11 +90,7 @@ components:
     "controllers: web routes": controllers
     "data: records loaded on install": data
     "demo: demonstration data": demo
-    "wizard: assistant dialog (needs a model)": wizard
-    "report: PDF report (needs a model)": report
+    "wizard: assistant dialog": wizard
+    "report: PDF report": report
     "static: icon, JavaScript and styles": static
   default: []
-  validator: >-
-    {% if not with_model and ('wizard' in components or 'report' in components) %}
-    wizard and report need a model.
-    {% endif %}

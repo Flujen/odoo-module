@@ -6,8 +6,9 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 
 - A new model comes with an example of extending it with `_inherit`: a field, an inherited
   view and a test. Existing modules do not get it.
-- Every new module has tests: one with no model, `controllers` or `data` checks that it
-  installs. Existing modules get no test, because `update` does not touch code.
+- Every new module has the same base: a model with access rights, views, menu and test.
+  The `with_model` question is gone. `update` keeps the manifest of a module created
+  without a model.
 - The `static` part loads everything under `static/src`, not only `js/*.js` and
   `scss/*.scss`. `update` brings this to the manifest of existing modules.
 - The template's own tests are written in Python instead of Bash.

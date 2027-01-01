@@ -17,9 +17,7 @@ from pathlib import Path
 TEMPLATE = Path(__file__).resolve().parent.parent
 MODULES = {
     "library_book": [],
-    "empty_module": ["with_model=false"],
     "full_module": ["components=[controllers, data, demo, wizard, report, static]"],
-    "plain_parts": ["with_model=false", "components=[controllers, data, demo, static]"],
 }
 
 
@@ -92,9 +90,6 @@ def problem(status, log):
     summaries = re.findall(r"\d+ failed, \d+ error\(s\) of \d+ tests", log)
     if not summaries or not re.match(r"0 failed, 0 error\(s\) of [1-9]", summaries[-1]):
         return f"tests: {summaries[-1] if summaries else 'none ran'}"
-    # The module with nothing else has to run its own test
-    if "TestInstall" not in log:
-        return "no install test"
     return None
 
 

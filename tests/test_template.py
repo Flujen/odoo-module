@@ -76,7 +76,7 @@ class TestTemplate(unittest.TestCase):
 
     def test_create(self):
         book = self.library_book()
-        empty = self.new("empty_module", "-d", "with_model=false")
+        plain = self.new("plain_module")
         full = self.new("full_module", "-d", f"components={ALL_PARTS}")
 
         manifest = (book / "__manifest__.py").read_text()
@@ -90,13 +90,14 @@ class TestTemplate(unittest.TestCase):
         self.assertIn("============", (book / "README.rst").read_text().splitlines())
 
         # The answers file of the parent folder is not read
-        self.assertIn('"author": "Flujen"', (empty / "__manifest__.py").read_text())
-        self.assertFalse((empty / "models").exists())
-        self.assertTrue((empty / "tests/test_install.py").is_file())
+        self.assertIn('"author": "Flujen"', (plain / "__manifest__.py").read_text())
+        # The base every module has, and nothing else
+        self.assertEqual(
+            {"models", "security", "tests", "views"},
+            {path.name for path in plain.iterdir() if path.is_dir()})
 
         for part in ("controllers", "data", "demo", "wizard", "report", "static", "tests"):
             self.assertTrue((full / part).is_dir(), part)
-        self.assertFalse((full / "tests/test_install.py").exists())
         self.assertIn('"full_module/static/src/**/*"',
                       (full / "__manifest__.py").read_text())
 
@@ -137,6 +138,21 @@ class TestTemplate(unittest.TestCase):
                     re.search(rb"^(<<<<<<<|>>>>>>>)", path.read_bytes(), re.MULTILINE),
                     f"conflict in {path}")
         self.assertEqual(before, snapshot(book), "code was touched")
+
+    def test_update_of_a_module_without_model(self):
+        """Modules created up to v0.3.0 could have no model."""
+        module = self.new("no_model")
+        manifest = '{"name": "No model", "version": "19.0.1.0.0"}\n'
+        (module / "__manifest__.py").write_text(manifest)
+        with open(module / ".copier-answers.yml", "a") as file:
+            file.write("with_model: false\n")
+        commit(self.repo, "module")
+
+        for tag in ("v0.2.0", "v0.3.0"):
+            commit(self.src, tag, tag=tag)
+            run("copier", "update", "--defaults", "--quiet", cwd=module)
+            self.assertEqual(manifest, (module / "__manifest__.py").read_text())
+            commit(self.repo, tag)
 
     def test_adopt(self):
         old = self.repo / "old_module"
