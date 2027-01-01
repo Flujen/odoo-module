@@ -7,8 +7,11 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 - A new model comes with an example of extending it with `_inherit`: a field, an inherited
   view and a test. Existing modules do not get it.
 - Every new module has the same base: a model with access rights, views, menu and test.
-  The `with_model` question is gone. `update` keeps the manifest of a module created
-  without a model.
+  The `with_model` question is gone, and modules created without a model can no longer be
+  updated.
+- `depends` has one dependency per line, with yours below a comment, so adding `report` or
+  `static` does not conflict with them. If you had edited `depends`, the first `update`
+  gives a conflict there, only once.
 - Optional parts can be added to an existing module:
   `copier update -r :current: -x add_parts`.
 - Needs Copier 9.8 or later.

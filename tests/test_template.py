@@ -5,6 +5,7 @@ parts and adopt an existing module. Needs copier and git.
 Usage: tests/test_template.py
 """
 
+import ast
 import re
 import shutil
 import subprocess
@@ -106,8 +107,8 @@ class TestTemplate(unittest.TestCase):
         commit(self.repo, "module")
 
         # The person changes the module
-        replace(book / "__manifest__.py", '"depends": ["base"]',
-                '"depends": ["base", "mail"]')
+        replace(book / "__manifest__.py", '        "base",\n',
+                '        "base",\n        "mail",\n')
         for name, line in (("models/library_book.py", "    author_name = fields.Char()"),
                            ("security/ir.model.access.csv", "# mine"),
                            ("README.rst", "Mine.")):
@@ -129,7 +130,7 @@ class TestTemplate(unittest.TestCase):
 
         self.assertIn("_commit: v0.2.0", (book / ".copier-answers.yml").read_text())
         manifest = (book / "__manifest__.py").read_text()
-        for expected in ('"application": False', '"depends": ["base", "mail"]',
+        for expected in ('"application": False', '        "base",\n        "mail",\n    ],',
                          '"19.0.1.0.0"', '"author": "Acme"'):
             self.assertIn(expected, manifest)
         for path in book.rglob("*"):
@@ -152,8 +153,8 @@ class TestTemplate(unittest.TestCase):
         # The person changes the module and deletes the inheritance example
         with open(book / "models/library_book.py", "a") as file:
             file.write("    author_name = fields.Char()\n")
-        replace(book / "__manifest__.py", '"depends": ["base"]',
-                '"depends": ["base", "mail"]')
+        replace(book / "__manifest__.py", '        "base",\n',
+                '        "base",\n        "mail",\n')
         (book / "models/library_book_inherit.py").unlink()
 
         self.add_parts(book, "[demo]")
@@ -163,26 +164,22 @@ class TestTemplate(unittest.TestCase):
                      "tests/test_wizard.py"):
             self.assertTrue((book / part).is_file(), part)
         manifest = (book / "__manifest__.py").read_text()
-        for expected in ('"depends": ["base", "mail"]', "demo/library_book_demo.xml",
+        for expected in ('        "base",\n        "mail",\n    ],', "demo/library_book_demo.xml",
                          "wizard/library_book_wizard_views.xml"):
             self.assertIn(expected, manifest)
         self.assertIn("author_name", (book / "models/library_book.py").read_text())
         self.assertFalse((book / "models/library_book_inherit.py").exists())
 
-    def test_update_of_a_module_without_model(self):
-        """Modules created up to v0.3.0 could have no model."""
-        module = self.new("no_model")
-        manifest = '{"name": "No model", "version": "19.0.1.0.0"}\n'
-        (module / "__manifest__.py").write_text(manifest)
-        with open(module / ".copier-answers.yml", "a") as file:
-            file.write("with_model: false\n")
-        commit(self.repo, "module")
-
-        for tag in ("v0.2.0", "v0.3.0"):
-            commit(self.src, tag, tag=tag)
-            run("copier", "update", "--defaults", "--quiet", cwd=module)
-            self.assertEqual(manifest, (module / "__manifest__.py").read_text())
-            commit(self.repo, tag)
+    def test_add_a_part_that_needs_web(self):
+        """The template adds "web" next to the dependencies the person edited."""
+        for part in ("report", "static"):
+            with self.subTest(part):
+                module = self.new(f"needs_{part}")
+                replace(module / "__manifest__.py", '        "base",\n',
+                        '        "sale",\n        "mail",\n')
+                self.add_parts(module, f"[{part}]")
+                manifest = ast.literal_eval((module / "__manifest__.py").read_text())
+                self.assertEqual(["web", "sale", "mail"], manifest["depends"])
 
     def test_adopt(self):
         old = self.repo / "old_module"

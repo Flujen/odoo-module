@@ -47,7 +47,8 @@ cd new_module && copier update -r :current: -x add_parts
 
 It asks the questions again with your answers: mark the new parts and accept the rest. Your
 changes are kept; if you edited the same lines the template adds to, you get a conflict to
-resolve. To do it without questions:
+resolve. In `depends`, keep the comment and write your dependencies below it: `report` and
+`static` add `web` above. To do it without questions:
 
 ```bash
 copier update --defaults -r :current: -x add_parts -d components='[controllers, demo]'
@@ -57,8 +58,7 @@ The list **replaces** the previous one, so name the parts the module already has
 files of a part left out are deleted (`git diff` shows it and `git restore .` undoes it).
 
 `-r :current:` stays on the template version the module was created with, and `-x add_parts`
-lets `update` write code. Neither does anything in an adopted module, and they are not for a
-module created without a model.
+lets `update` write code. Neither does anything in an adopted module.
 
 ## Adopt an existing module
 

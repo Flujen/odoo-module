@@ -6,7 +6,13 @@
     "author": "{{ org_name }}",
     "website": "{{ repo_website }}",
     "license": "{{ license }}",
-    "depends": ["{{ 'web' if 'report' in components or 'static' in components else 'base' }}"],
+    "depends": [
+{%- if 'report' in components or 'static' in components %}
+        "web",
+{%- endif %}
+        # Your own dependencies below
+        "base",
+    ],
     "data": [
         "security/{{ 'ir.access' if odoo_version >= '20' else 'ir.model.access' }}.csv",
 {%- if 'data' in components %}

@@ -14,8 +14,6 @@ _exclude:
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.scss{% endif %}"
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.rst{% endif %}"
   - "{% if _copier_operation == 'update' and 'add_parts' not in _copier_conf.exclude %}*.png{% endif %}"
-  # A module created without a model (up to v0.3.0) keeps its manifest as it is
-  - "{% if _copier_operation == 'update' and not with_model | default(true) %}__manifest__.py{% endif %}"
   # An adopted module belongs to its author: only the answers are written
   - "{% if adopt %}*{% endif %}"
   - "{% if adopt %}!.copier-answers.yml{% endif %}"
@@ -25,12 +23,6 @@ adopt:
   when: "{{ adopt | default(false) }}"
   type: bool
   default: false
-
-# Not asked: kept for the modules created without a model, so update leaves them alone
-with_model:
-  when: "{{ not with_model | default(true) }}"
-  type: bool
-  default: true
 
 module_name:
   type: str
