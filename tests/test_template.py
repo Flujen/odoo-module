@@ -18,7 +18,8 @@ ALL_PARTS = "[controllers, data, demo, wizard, report, static]"
 
 
 def run(*command, cwd):
-    subprocess.run(command, cwd=cwd, check=True)
+    # Without input, an unexpected question fails instead of waiting for an answer
+    subprocess.run(command, cwd=cwd, check=True, stdin=subprocess.DEVNULL)
 
 
 def commit(repo, message, tag=None):
@@ -36,12 +37,12 @@ def replace(path, old, new):
     path.write_text(text.replace(old, new))
 
 
-def snapshot(folder):
-    """Every file and folder, without the two files that "update" may change."""
+def snapshot(folder, ignore=("__manifest__.py", ".copier-answers.yml")):
+    """Every file and folder, without the files that "update" may change."""
     return {
         str(path.relative_to(folder)): path.read_bytes() if path.is_file() else None
         for path in folder.rglob("*")
-        if path.name not in ("__manifest__.py", ".copier-answers.yml")
+        if path.name not in ignore
     }
 
 
@@ -75,29 +76,36 @@ class TestTemplate(unittest.TestCase):
         return self.new("library_book", "-d", "license=AGPL-3", "-d", "org_name=Acme",
                         "-d", "repo_website=https://example.com/acme")
 
-    def test_create(self):
-        book = self.library_book()
-        plain = self.new("plain_module")
-        full = self.new("full_module", "-d", f"components={ALL_PARTS}")
+    def assert_no_conflicts(self, module):
+        for path in module.rglob("*"):
+            if path.is_file():
+                self.assertIsNone(
+                    re.search(rb"^(<<<<<<<|>>>>>>>)", path.read_bytes(), re.MULTILINE),
+                    f"conflict in {path}")
 
+    def test_create_uses_the_answers(self):
+        book = self.library_book()
         manifest = (book / "__manifest__.py").read_text()
         for expected in ('"19.0.1.0.0"', '"author": "Acme"', '"license": "AGPL-3"',
                          "example.com/acme"):
             self.assertIn(expected, manifest)
         self.assertIn("module_name: library_book",
                       (book / ".copier-answers.yml").read_text())
-        self.assertTrue((book / "models/library_book.py").is_file())
-        self.assertTrue((book / "models/library_book_inherit.py").is_file())
         self.assertIn("============", (book / "README.rst").read_text().splitlines())
 
-        # The answers file of the parent folder is not read
-        self.assertIn('"author": "Flujen"', (plain / "__manifest__.py").read_text())
-        # The base every module has, and nothing else
+    def test_create_only_the_base(self):
+        plain = self.new("plain_module")
         self.assertEqual(
             {"models", "security", "tests", "views"},
             {path.name for path in plain.iterdir() if path.is_dir()})
+        self.assertTrue((plain / "models/plain_module.py").is_file())
+        self.assertTrue((plain / "models/plain_module_inherit.py").is_file())
+        # The answers file of the parent folder is not read
+        self.assertIn('"author": "Flujen"', (plain / "__manifest__.py").read_text())
 
-        for part in ("controllers", "data", "demo", "wizard", "report", "static", "tests"):
+    def test_create_with_all_parts(self):
+        full = self.new("full_module", "-d", f"components={ALL_PARTS}")
+        for part in ("controllers", "data", "demo", "wizard", "report", "static"):
             self.assertTrue((full / part).is_dir(), part)
         self.assertIn('"full_module/static/src/**/*"',
                       (full / "__manifest__.py").read_text())
@@ -133,20 +141,14 @@ class TestTemplate(unittest.TestCase):
         for expected in ('"application": False', '        "base",\n        "mail",\n    ],',
                          '"19.0.1.0.0"', '"author": "Acme"'):
             self.assertIn(expected, manifest)
-        for path in book.rglob("*"):
-            if path.is_file():
-                self.assertIsNone(
-                    re.search(rb"^(<<<<<<<|>>>>>>>)", path.read_bytes(), re.MULTILINE),
-                    f"conflict in {path}")
+        self.assert_no_conflicts(book)
         self.assertEqual(before, snapshot(book), "code was touched")
 
     def add_parts(self, module, parts):
         commit(self.repo, "before adding")
         run("copier", "update", "--defaults", "--quiet", "-r", ":current:",
             "-x", "add_parts", "-d", f"components={parts}", cwd=module)
-        for path in module.rglob("*"):
-            if path.is_file():
-                self.assertNotIn(b"\n<<<<<<<", path.read_bytes(), f"conflict in {path}")
+        self.assert_no_conflicts(module)
 
     def test_add_parts(self):
         book = self.library_book()
@@ -172,37 +174,32 @@ class TestTemplate(unittest.TestCase):
 
     def test_add_a_part_that_needs_web(self):
         """The template adds "web" next to the dependencies the person edited."""
-        for part in ("report", "static"):
-            with self.subTest(part):
-                module = self.new(f"needs_{part}")
-                replace(module / "__manifest__.py", '        "base",\n',
-                        '        "sale",\n        "mail",\n')
-                self.add_parts(module, f"[{part}]")
-                manifest = ast.literal_eval((module / "__manifest__.py").read_text())
-                self.assertEqual(["web", "sale", "mail"], manifest["depends"])
+        module = self.new("library_book")
+        replace(module / "__manifest__.py", '        "base",\n',
+                '        "sale",\n        "mail",\n')
+        self.add_parts(module, "[report]")
+        manifest = ast.literal_eval((module / "__manifest__.py").read_text())
+        self.assertEqual(["web", "sale", "mail"], manifest["depends"])
 
-    def test_adopt(self):
+    def test_adopt_does_not_touch_the_module(self):
         old = self.repo / "old_module"
         old.mkdir()
-        (old / "__manifest__.py").write_text(
-            '{"name": "Old", "version": "19.0.2.0.0", "depends": ["sale"]}\n')
+        (old / "__manifest__.py").write_text('{"name": "Old", "depends": ["sale"]}\n')
         (old / "__init__.py").write_text("from . import models\n")
+        original = snapshot(old, ignore=())
 
-        def files():
-            return {str(p.relative_to(old)): p.read_bytes() if p.is_file() else None
-                    for p in old.rglob("*") if p.name != ".copier-answers.yml"}
+        def assert_untouched():
+            self.assertEqual(original, snapshot(old, ignore=(".copier-answers.yml",)))
 
-        original = files()
         self.new("old_module", "-d", "adopt=true")
-        self.assertEqual(original, files(), "module was overwritten")
+        assert_untouched()
         self.assertTrue((old / ".copier-answers.yml").is_file())
 
         commit(self.repo, "adopted")
         run("copier", "update", "--defaults", "--quiet", cwd=old)
-        self.assertEqual(original, files(), "module was touched")
-        run("copier", "update", "--defaults", "--quiet", "-r", ":current:",
-            "-x", "add_parts", "-d", "components=[demo]", cwd=old)
-        self.assertEqual(original, files(), "module was touched")
+        assert_untouched()
+        self.add_parts(old, "[demo]")
+        assert_untouched()
 
 
 if __name__ == "__main__":

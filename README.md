@@ -20,7 +20,7 @@ website `https://github.com/Flujen` and license LGPL-3. The answers are saved in
 
 Every new module has the same base: a model with its access rights, views, menu and test.
 It also brings an example of how to extend a model with `_inherit`: a second class that adds
-a field, the view that shows it and its test. Delete it if you do not need it.
+a field, the view that shows it and their tests. Delete it if you do not need it.
 
 Optional parts can be added, when creating the module or later, each with an example to
 replace:

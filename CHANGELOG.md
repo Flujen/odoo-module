@@ -5,7 +5,7 @@ Versions follow [SemVer](https://semver.org/). A published tag never moves.
 ## Unreleased
 
 - A new model comes with an example of extending it with `_inherit`: a field, an inherited
-  view and a test. Existing modules do not get it.
+  view and their tests. Existing modules do not get it.
 - Every new module has the same base: a model with access rights, views, menu and test.
   The `with_model` question is gone, and modules created without a model can no longer be
   updated.

@@ -7,8 +7,10 @@ class Test{{ model_name.replace('.', '_').split('_') | map('capitalize') | join(
         self.assertTrue(record.active)
 
     def test_inherited_field(self) -> None:
-        model = self.env["{{ model_name }}"]
-        record = model.create({"name": "Test", "note": "Note"})
+        record = self.env["{{ model_name }}"].create({"name": "Test", "note": "Note"})
         self.assertEqual(record.note, "Note")
+
+    def test_inherited_view(self) -> None:
         view = self.env.ref("{{ module_name }}.{{ model_name.replace('.', '_') }}_view_form")
-        self.assertIn('name="note"', model.get_view(view.id, "form")["arch"])
+        arch = self.env["{{ model_name }}"].get_view(view.id, "form")["arch"]
+        self.assertIn('name="note"', arch)
