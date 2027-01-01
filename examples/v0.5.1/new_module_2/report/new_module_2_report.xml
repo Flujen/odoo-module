@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="new_module_2_report" model="ir.actions.report">
+        <field name="name">New module 2</field>
+        <field name="model">new.module.2</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">new_module_2.new_module_2_document</field>
+        <field name="binding_model_id" ref="model_new_module_2" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="new_module_2_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 t-field="doc.name" />
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
