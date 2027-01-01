@@ -57,11 +57,39 @@ resolve. In `depends`, keep the comment and write your dependencies below it: `r
 copier update --defaults -r :current: -x add_parts -d components='[controllers, demo]'
 ```
 
+Do not change `model_name`: it does not add a second model, it **replaces** the one the module
+has and deletes its files. Write other models by hand.
+
 The list **replaces** the previous one, so name the parts the module already has too: the
 files of a part left out are deleted (`git diff` shows it and `git restore .` undoes it).
 
 `-r :current:` stays on the template version the module was created with, and `-x add_parts`
 lets `update` write code. Neither does anything in an adopted module.
+
+## Translate a module
+
+Write the module in English and translate it when its texts are final. With the module
+installed in a database, in Odoo 19.0 and 20.0:
+
+```bash
+odoo-bin i18n loadlang -d my_database -l es_AR
+odoo-bin i18n export -d my_database -l pot es_AR -- new_module
+```
+
+The second command writes to the `i18n` folder: the original texts in `new_module.pot` and the
+translation in `es_AR.po`. Fill in each empty `msgstr` and load it with
+`odoo-bin -d my_database -u new_module`. Export again when the texts change: the translations
+already loaded are kept.
+
+Odoo 18.0 has no `i18n` command. Use:
+
+```bash
+odoo-bin -d my_database --load-language=es_AR --stop-after-init
+odoo-bin -d my_database --modules=new_module -l es_AR --i18n-export=new_module/i18n/es_AR.po
+```
+
+New modules bring the `i18n` folder empty, and `update` does not touch it. Modules created with
+v0.4.0 or earlier do not get it: in Odoo 18.0, create it before exporting.
 
 ## Adopt an existing module
 
