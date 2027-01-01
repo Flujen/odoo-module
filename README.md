@@ -1,10 +1,27 @@
 # odoo-module
 
+[![CI](https://github.com/Flujen/odoo-module/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Flujen/odoo-module/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Flujen/odoo-module)](https://github.com/Flujen/odoo-module/releases)
+
 [Copier](https://copier.readthedocs.io/) template to create and maintain Odoo 18.0, 19.0
 and 20.0 modules the Flujen way.
 
 Needs Copier 9.8 or later. It is standalone: it reads nothing outside the module folder
 and needs no particular repository around it.
+
+**Status:** tested on the three Odoo versions. v1.0.0 will come after using it in a real module;
+until then a version may change the questions or the base. See the [changelog](CHANGELOG.md).
+
+What you can do with it:
+
+- [Create a module](#create-a-module) that installs and passes its tests.
+- [Add parts later](#add-parts-later): controllers, data, demo, wizard, report or static.
+- [Translate a module](#translate-a-module).
+- [Adopt an existing module](#adopt-an-existing-module) without touching it.
+- [Update from the template](#update-from-the-template) without touching the code.
+
+How it works and why: [ARCHITECTURE](ARCHITECTURE.md). To change it:
+[CONTRIBUTING](CONTRIBUTING.md).
 
 ## Create a module
 
@@ -117,21 +134,6 @@ recreate files either. In an adopted module it changes no file of the module.
 
 It does not migrate a module to another Odoo version: do not change `odoo_version` when
 updating.
-
-## Developing the template
-
-```bash
-tests/test_template.py
-```
-
-To install the sample modules in Odoo and run their tests, with Docker:
-
-```bash
-tests/test_odoo.py 19.0
-```
-
-Copier uses the last tag. To publish a version: run the tests, write the change in
-[CHANGELOG.md](CHANGELOG.md), push the commit, wait for CI and only then create the tag.
 
 ## License
 
